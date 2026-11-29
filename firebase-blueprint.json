@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "TabTranscription": {
+      "title": "TabTranscription",
+      "description": "A guitar tablature transcription generated from an audio stem with detected tuning, spectral metadata, and playable fretboard note events.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the /users/{userId} path."
+        },
+        "title": {
+          "type": "string",
+          "description": "User-editable title of the transcribed guitar stem."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "description": "Origin label of the audio stem (e.g., filename, Live Mic, Built-in Stem)."
+        },
+        "tuningId": {
+          "type": "string",
+          "description": "Identifier of the detected or selected guitar tuning (e.g., standard, drop_d, dadgad)."
+        },
+        "tuningName": {
+          "type": "string",
+          "description": "Human-readable tuning label (e.g., Drop D (D A D G B E))."
+        },
+        "tuningMidi": {
+          "type": "array",
+          "description": "Open string MIDI note numbers ordered from lowest-pitched string to highest-pitched string."
+        },
+        "tuningConfidence": {
+          "type": "number",
+          "description": "Normalized confidence score [0.0, 1.0] from Stage 1 spectral tuning analysis."
+        },
+        "centsOffset": {
+          "type": "number",
+          "description": "Detected reference pitch deviation in cents relative to A4=440Hz."
+        },
+        "bpm": {
+          "type": "integer",
+          "description": "Estimated or adjusted tempo in beats per minute."
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Analyzed audio stem duration in seconds."
+        },
+        "noteCount": {
+          "type": "integer",
+          "description": "Total number of transcribed guitar note events."
+        },
+        "sensitivity": {
+          "type": "number",
+          "description": "Note transcription sensitivity [0.0, 1.0] controlling vocal/instrument bleed filtering."
+        },
+        "guitarCountDetected": {
+          "type": "integer",
+          "description": "Detected guitar count in audio stem (1 or 2)."
+        },
+        "guitarDetectionSummary": {
+          "type": "string",
+          "description": "Human-readable explanation of single vs dual-guitar detection."
+        },
+        "modelEngine": {
+          "type": "string",
+          "description": "ML and DSP pipeline summary used for transcription."
+        },
+        "asciiTab": {
+          "type": "string",
+          "description": "Rendered ASCII tablature representation for quick preview and export."
+        },
+        "eventsCompact": {
+          "type": "array",
+          "description": "Compact pipe-delimited note events (timeMs|durMs|stringIdx|fret|midi|vel|bendCents)."
+        },
+        "leadEventsCompact": {
+          "type": "array",
+          "description": "Compact note events for separated Lead Guitar track when 2 guitars are detected."
+        },
+        "rhythmEventsCompact": {
+          "type": "array",
+          "description": "Compact note events for separated Rhythm Guitar track when 2 guitars are detected."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the user has starred this transcription."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when transcription was saved (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceLabel",
+        "tuningId",
+        "tuningName",
+        "tuningMidi",
+        "tuningConfidence",
+        "centsOffset",
+        "bpm",
+        "durationSeconds",
+        "noteCount",
+        "sensitivity",
+        "guitarCountDetected",
+        "guitarDetectionSummary",
+        "modelEngine",
+        "asciiTab",
+        "eventsCompact",
+        "leadEventsCompact",
+        "rhythmEventsCompact",
+        "starred",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/transcriptions/{tabId}": {
+      "schema": {
+        "$ref": "#/entities/TabTranscription"
+      },
+      "description": "User-owned saved guitar tablature transcriptions."
+    }
+  }
+}

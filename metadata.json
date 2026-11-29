@@ -1,0 +1,6 @@
+{
+  "name": "FretForge",
+  "description": "ML-powered guitar stem tuning detector and spectral tablature transcriber using Spotify Basic Pitch and playable fretboard pathfinding.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

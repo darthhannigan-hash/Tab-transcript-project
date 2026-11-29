@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTabTranscription(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.sourceLabel is string &&
+             data.sourceLabel.size() >= 1 &&
+             data.sourceLabel.size() <= 120 &&
+             data.tuningId is string &&
+             data.tuningId.size() >= 1 &&
+             data.tuningId.size() <= 40 &&
+             data.tuningName is string &&
+             data.tuningName.size() >= 1 &&
+             data.tuningName.size() <= 80 &&
+             data.tuningMidi is list &&
+             data.tuningMidi.size() >= 4 &&
+             data.tuningMidi.size() <= 8 &&
+             data.tuningMidi[0] is int &&
+             data.tuningConfidence is number &&
+             data.tuningConfidence >= 0.0 &&
+             data.tuningConfidence <= 1.0 &&
+             data.centsOffset is number &&
+             data.centsOffset >= -100.0 &&
+             data.centsOffset <= 100.0 &&
+             data.bpm is int &&
+             data.bpm >= 30 &&
+             data.bpm <= 300 &&
+             data.durationSeconds is number &&
+             data.durationSeconds >= 0.0 &&
+             data.durationSeconds <= 3600.0 &&
+             data.noteCount is int &&
+             data.noteCount >= 0 &&
+             data.noteCount <= 10000 &&
+             data.sensitivity is number &&
+             data.sensitivity >= 0.0 &&
+             data.sensitivity <= 1.0 &&
+             data.guitarCountDetected is int &&
+             data.guitarCountDetected >= 1 &&
+             data.guitarCountDetected <= 2 &&
+             data.guitarDetectionSummary is string &&
+             data.guitarDetectionSummary.size() <= 180 &&
+             data.modelEngine is string &&
+             data.modelEngine.size() >= 1 &&
+             data.modelEngine.size() <= 120 &&
+             data.asciiTab is string &&
+             data.asciiTab.size() <= 150000 &&
+             data.eventsCompact is list &&
+             data.eventsCompact.size() <= 2500 &&
+             (data.eventsCompact.size() == 0 || data.eventsCompact[0] is string) &&
+             data.leadEventsCompact is list &&
+             data.leadEventsCompact.size() <= 2500 &&
+             (data.leadEventsCompact.size() == 0 || data.leadEventsCompact[0] is string) &&
+             data.rhythmEventsCompact is list &&
+             data.rhythmEventsCompact.size() <= 2500 &&
+             (data.rhythmEventsCompact.size() == 0 || data.rhythmEventsCompact[0] is string) &&
+             data.starred is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/transcriptions/{tabId} {
+      allow get: if isOwner(userId) && isValidId(tabId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(tabId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'sourceLabel', 'tuningId', 'tuningName',
+                         'tuningMidi', 'tuningConfidence', 'centsOffset', 'bpm',
+                         'durationSeconds', 'noteCount', 'sensitivity', 'guitarCountDetected',
+                         'guitarDetectionSummary', 'modelEngine', 'asciiTab',
+                         'eventsCompact', 'leadEventsCompact', 'rhythmEventsCompact',
+                         'starred', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'sourceLabel', 'tuningId', 'tuningName',
+                         'tuningMidi', 'tuningConfidence', 'centsOffset', 'bpm',
+                         'durationSeconds', 'noteCount', 'sensitivity', 'guitarCountDetected',
+                         'guitarDetectionSummary', 'modelEngine', 'asciiTab',
+                         'eventsCompact', 'leadEventsCompact', 'rhythmEventsCompact',
+                         'starred', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTabTranscription(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(tabId) &&
+                       isValidTabTranscription(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'tuningId', 'tuningName', 'tuningMidi', 'bpm',
+                           'noteCount', 'asciiTab', 'eventsCompact', 'leadEventsCompact',
+                           'rhythmEventsCompact', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(tabId);
+    }
+  }
+}
